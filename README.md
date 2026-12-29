@@ -4,7 +4,11 @@ Plantas, fusiones, zombis, un jefe y un modo de juego nuevos. Los textos del mod
 
 <img src="arte/skin7788.png" height="150" alt="Cactus Carnívoro"> <img src="arte/skin1.png" height="150" alt="Muralla Eterna"> <img src="arte/carta7790.png" height="150" alt="Coloso Colgante de Obsidiana"> <img src="arte/carta7791.png" height="150" alt="Zombi de Garras de Fuego">
 
-**[Descargar la última versión](../../releases/latest)**
+## Descargar
+
+**[⬇ Descargar PrismaPea.dll (última versión)](../../releases/latest/download/PrismaPea.dll)**
+
+También puedes ver [todas las versiones](../../releases). El archivo solo no basta: sigue los pasos de [Instalar](#instalar).
 
 ## Instalar
 
@@ -14,7 +18,7 @@ Necesitas **PvZ Fusion 4.2** para PC. El juego no viene incluido.
 2. Instala el [runtime de .NET 6](https://dotnet.microsoft.com/download/dotnet/6.0) (x64).
 3. Instala [MelonLoader 0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) en la carpeta del juego.
 4. Descarga [CustomizeLib.MelonLoader 4.2.0-ml.1](https://github.com/Hubtech280/CustomizeLib.Melonloader/releases/tag/v4.2.0-ml.1), descomprime el `.zip` y pon `CustomizeLib.MelonLoader.dll` en la carpeta `Mods`.
-5. Descarga `PrismaPea.dll` de [Releases](../../releases/latest) y ponlo también en `Mods`.
+5. Descarga [`PrismaPea.dll`](../../releases/latest/download/PrismaPea.dll) y ponlo también en `Mods`.
 6. Abre el juego. La primera vez tarda más.
 
 Para quitarlo, borra `PrismaPea.dll` de `Mods`.
