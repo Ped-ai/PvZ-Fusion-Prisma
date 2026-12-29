@@ -1,0 +1,5 @@
+bin/
+obj/
+Prueba.cs
+compilar.sh
+*.zip

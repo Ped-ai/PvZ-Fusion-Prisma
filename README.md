@@ -1,0 +1,62 @@
+# Prisma: mod para Plants vs. Zombies Fusion 4.2
+
+Plantas, fusiones, zombis, un jefe y un modo de juego nuevos. Los textos del mod están en español.
+
+<img src="arte/skin7788.png" height="150" alt="Cactus Carnívoro"> <img src="arte/skin1.png" height="150" alt="Muralla Eterna"> <img src="arte/carta7790.png" height="150" alt="Coloso Colgante de Obsidiana"> <img src="arte/carta7791.png" height="150" alt="Zombi de Garras de Fuego">
+
+**[Descargar la última versión](../../releases/latest)**
+
+## Instalar
+
+Necesitas **PvZ Fusion 4.2** para PC. El juego no viene incluido.
+
+1. Haz una copia de la carpeta del juego y de tus partidas (`%USERPROFILE%\AppData\LocalLow\LanPiaoPiao`).
+2. Instala el [runtime de .NET 6](https://dotnet.microsoft.com/download/dotnet/6.0) (x64).
+3. Instala [MelonLoader 0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) en la carpeta del juego.
+4. Descarga [CustomizeLib.MelonLoader 4.2.0-ml.1](https://github.com/Hubtech280/CustomizeLib.Melonloader/releases/tag/v4.2.0-ml.1), descomprime el `.zip` y pon `CustomizeLib.MelonLoader.dll` en la carpeta `Mods`.
+5. Descarga `PrismaPea.dll` de [Releases](../../releases/latest) y ponlo también en `Mods`.
+6. Abre el juego. La primera vez tarda más.
+
+Para quitarlo, borra `PrismaPea.dll` de `Mods`.
+
+**Si el juego se cierra solo con la Muralla Eterna en el campo**, ábrelo con la variable de entorno `DOTNET_TieredCompilation=0`. En Linux con Proton hizo falta.
+
+## Plantas
+
+| Planta | Cómo se consigue | Qué hace |
+|---|---|---|
+| Lanzaguisantes Prisma | Carta, en la pestaña de plantas de mods (二创植物) | Dispara guisantes de fuego, hielo, ajo y hierro |
+| Cactus Carnívoro | Cactus + Carnívora | Devora zombis de tierra y voladores, con una digestión aparte para cada tipo |
+| Muralla Eterna | Supernuez Mecánica + Nuez Alta de Obsidiana | Recibe los golpes de las demás plantas; tiene 6 modificadores |
+| 9 variantes de paraplanta | Paraplanta Esmeralda + un ingrediente | Tormenta, Petaseta, Infernal, Glacial, Hipnótica, Solar, Coraza, Huracán y Cereza |
+
+El almanaque del juego explica cada una.
+
+## Zombis
+
+- **Coloso Colgante de Obsidiana:** jefe con barra de vida. Sale en la última oleada de algunas rondas y niveles, y cada 25 oleadas en Purgatorio.
+- **Zombi de Garras de Fuego:** sale cada 5 oleadas en Viaje y Purgatorio. Si se junta con uno de garras de hielo, se funden en uno de obsidiana.
+
+## Modo Arcoíris
+
+Nivel propio con plantas arcoíris, zombis grises, habilidades especiales y un jefe final.
+
+## Compilar
+
+Con el SDK de .NET 8 o posterior, y MelonLoader y CustomizeLib ya instalados y abiertos una vez en el juego:
+
+```sh
+dotnet build -c Release -p:GameDir="ruta/a/la/carpeta/del/juego"
+```
+
+## English
+
+Fan mod for **PvZ Fusion 4.2** (in-game text is in Spanish). Back up your game and saves, then install the .NET 6 runtime, MelonLoader 0.7.3 and CustomizeLib.MelonLoader 4.2.0-ml.1 (links above). Put `PrismaPea.dll` from [Releases](../../releases/latest) into the `Mods` folder.
+
+## Créditos
+
+- PvZ Fusion es de LanPiaoPiao y su equipo. Plants vs. Zombies es de PopCap / EA. Este mod es de un fan, gratuito y sin relación con ellos.
+- Las imágenes de `arte/` están hechas a partir de gráficos del juego.
+- La idea del Cactus Carnívoro (大嘴仙人掌) viene de [este video](https://www.youtube.com/watch?v=uDFoqnWnPas).
+- Usa [MelonLoader](https://github.com/LavaGang/MelonLoader) y [CustomizeLib.MelonLoader](https://github.com/Hubtech280/CustomizeLib.Melonloader).
+- Programado con ayuda de Claude Code.
