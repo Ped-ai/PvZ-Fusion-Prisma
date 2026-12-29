@@ -163,11 +163,12 @@ namespace PrismaPea
 
         static void Absorber(Plant g, int d, Plant protegida, IDamageMaker de)
         {
+            if (EnSuLugar(Math.Min(d, Tope), de)) { if (protegida) Destello(protegida); return; }
             d = Modificadores.Golpe(Math.Min(d, Tope), de);
             int queda = Math.Max(0, d - g.theShieldHealth);
             if (g.theShieldHealth > 0) g.theShieldHealth = Math.Max(0, g.theShieldHealth - d);
             g.thePlantHealth = Math.Max(0, g.thePlantHealth - queda);
-            if (g.thePlantHealth <= 0) Modificadores.Renace(g);
+            if (g.thePlantHealth <= 0 && !Rescate(g)) Modificadores.Renace(g);
 #if PRUEBA
             if (Modo != "sinrefrescar")
 #endif
@@ -175,6 +176,35 @@ namespace PrismaPea
             g.UpdateText(); }   // barra de vida normal
             if (protegida) Destello(protegida);
             if (g.thePlantHealth <= 0) g.Die(Plant.DieReason.Default);
+        }
+
+        // El daño de la muralla no pasa por el juego, así que hay que avisar a los jalapeños de obsidiana.
+        static bool cediendo;       // el golpe ya es del jalapeño: no devolverlo a la muralla
+        static IntPtr tanteando;    // muralla a cero mientras se busca quién la salve: que el juego no la mate aún
+
+        /// Jalapeño de Obsidiana: recibe los golpes en lugar de las plantas de todo el campo.
+        static bool EnSuLugar(int d, IDamageMaker de)
+        {
+            if (cediendo) return false;
+            foreach (var p in Lawnf.GetAllPlants())
+            {
+                if (!p || p.dying || p.thePlantHealth <= 0 || p.thePlantType != PlantType.ObsidianJalapeno) continue;
+                cediendo = true;
+                try { int v = p.thePlantHealth; p.TakeDamage(d, de, DamageType.Normal, PlantType.Nothing, false); if (!p || p.dying || p.thePlantHealth < v) return true; }
+                catch (Exception e) { MelonLogger.Error("Jalapeño de obsidiana: " + e.Message); }
+                finally { cediendo = false; }
+            }
+            return false;
+        }
+
+        /// El definitivo gasta una carga para salvar a la planta que iba a morir y curar a todas.
+        /// Va antes que Renacer, que solo vale una vez por partida.
+        static bool Rescate(Plant g)
+        {
+            tanteando = g.Pointer;
+            try { g.ResolveZeroHealth(); return g && !g.dying && g.thePlantHealth > 0; }
+            catch (Exception e) { MelonLogger.Error("Rescate de la Muralla: " + e.Message); return false; }
+            finally { tanteando = IntPtr.Zero; }
         }
 
         /// El mismo escudo de hexágonos que lanza la nuez rosada al proteger.
@@ -193,7 +223,7 @@ namespace PrismaPea
         static bool PreDano(Plant __instance, int __0, IDamageMaker __1)
         {
             int damage = __0; // por posición: cada planta nombra sus parámetros a su manera
-            if (damage <= 0 || vivas.Count == 0 || !__instance) return true;
+            if (damage <= 0 || vivas.Count == 0 || !__instance || cediendo) return true;
 #if PRUEBA
             if (damage >= 400 && Modo != "sinatacante") MelonLogger.Msg($"[PRUEBA] golpe {damage} a {__instance.thePlantType} de {(__1 == null ? "null" : __1.TryCast<Il2CppSystem.Object>()?.GetIl2CppType().Name)}");
 #endif
@@ -273,6 +303,8 @@ namespace PrismaPea
         /// que se gastan solas (cerezas, jalapeños...) siguen funcionando.
         static bool PreMorir(Plant __instance, Plant.DieReason __0)
         {
+            if (cediendo) return true;
+            if (tanteando != IntPtr.Zero && __instance && __instance.Pointer == tanteando) return false;
             var reason = __0;
             var g = Protectora(__instance);
             if (!g) return true;

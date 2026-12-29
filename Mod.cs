@@ -5,7 +5,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(PrismaPea.Mod), "Lanzaguisantes Prisma", "1.16.1", "Ped-ai")]
+[assembly: MelonInfo(typeof(PrismaPea.Mod), "Lanzaguisantes Prisma", "1.16.2", "Ped-ai")]
 [assembly: MelonPriority(100)] // después de CustomizeLib
 
 namespace PrismaPea
