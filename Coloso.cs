@@ -34,7 +34,7 @@ namespace PrismaPea
         public static readonly ZombieType Tipo = (ZombieType)Id;
         public static bool Es(Zombie z) => z && z.theZombieType == Tipo;
 
-        class Estado { public BungiZombie Z; public ZombieStatus Antes; public int Cuartos; public bool Enfadado, Elegido; public int Fila = -99, Col = -99; public HashSet<PlantType> Robadas = new HashSet<PlantType>(); public readonly List<(Plant p, Transform padre, Vector3 pos)> Presa = new List<(Plant, Transform, Vector3)>(); }
+        class Estado { public BungiZombie Z; public ZombieStatus Antes; public int Cuartos; public bool Enfadado, Elegido; public int Fila = -99, Col = -99; public HashSet<PlantType> Robadas = new HashSet<PlantType>(); public readonly List<GameObject> Botin = new List<GameObject>(); public readonly List<(Plant p, Transform padre, Vector3 pos)> Presa = new List<(Plant, Transform, Vector3)>(); }
         static readonly Dictionary<IntPtr, Estado> vivos = new Dictionary<IntPtr, Estado>();
         static readonly System.Random Azar = new System.Random();
         static GameObject modelo;
@@ -48,9 +48,9 @@ namespace PrismaPea
                 "Jefe que baja colgado de una cuerda y no se marcha hasta que lo derrotas.\n\n" +
                 $"<color=#3D1400>Vida:</color> <color=red>{Vida}</color>\n" +
                 "<color=#3D1400>Obsidiana:</color> <color=red>las paraplantas no lo frenan; no se puede hipnotizar</color>\n" +
-                "<color=#3D1400>Punto débil:</color> <color=red>le hacen efecto los golpes de todas las plantas; mientras está en el campo, las que disparan le apuntan desde cualquier fila; las carnívoras lo muerden, pero no pueden comérselo</color>\n" +
+                "<color=#3D1400>Punto débil:</color> <color=red>le hacen efecto los golpes de todas las plantas; los disparos van rectos, así que hay que tenerlo a tiro; las carnívoras lo muerden, pero no pueden comérselo</color>\n" +
                 $"<color=#3D1400>Golpe sísmico:</color> <color=red>al caer quita {DanoSismico} a las plantas de alrededor; con menos de la mitad de la vida llega el doble de lejos</color>\n" +
-                $"<color=#3D1400>Robo múltiple:</color> <color=red>revienta su objetivo y {RoboExtra} planta más ({RoboExtraEnfadado} con menos de la mitad de la vida), que no vuelven, y quita {DanoRobo} a las de alrededor</color>\n" +
+                $"<color=#3D1400>Robo múltiple:</color> <color=red>revienta su objetivo y {RoboExtra} planta más ({RoboExtraEnfadado} con menos de la mitad de la vida), que no vuelven, y quita {DanoRobo} a las de alrededor; con una Muralla Eterna en el campo no se lleva ninguna</color>\n" +
                 $"<color=#3D1400>Visitas:</color> <color=red>se queda {SegundosAbajo} segundos en el campo, sube y vuelve a los {SegundosArriba} por otra planta al azar, distinta de la anterior y en otra parte del campo si queda alguna</color>\n" +
                 $"<color=#3D1400>Esquirlas:</color> <color=red>cada cuarto de vida perdido lanza {Esquirlas} esquirlas de {DanoEsquirla} y llama a {Refuerzos} zombis colgados; la armadura se le va cayendo</color>\n" +
                 $"<color=#3D1400>Aparece:</color> <color=red>en la última oleada: cada {CadaRondas} rondas en Viaje y Supervivencia, cada {CadaNivelesAventura} niveles en Aventura y cada {CadaNiveles} en los demás modos; en Purgatorio, cada {CadaOleadasPurgatorio} oleadas; al caer da {Premio} soles</color>\n" +
@@ -238,11 +238,53 @@ namespace PrismaPea
         static void Volver(BungiZombie z)
         {
             vivos.TryGetValue(z.Pointer, out var e);
-            if (e != null) SoltarPresa(e);
+            if (e != null) { SoltarPresa(e); TirarBotin(e); }
+            // Al subir, el juego le apaga el colisionador (un colgado normal ya no vuelve): sin él no le da ningún proyectil.
+            var cuerpo = z.GetComponent<BoxCollider2D>();
+            if (cuerpo) cuerpo.enabled = true;
             z.theStatus = ZombieStatus.Bungi_awake;
             z.SetTarget();
             if (e != null) Elegir(e);
             z.attributeCountDown = SegundosArriba;
+        }
+
+        /// Al agarrar, el juego le cuelga un dibujo de la planta. Un colgado normal se va con él; este volvería a bajar
+        /// con la planta en las manos, así que se apunta lo que le cuelgan y se tira cuando ya está arriba.
+        [HarmonyPatch(typeof(BungiZombie), nameof(BungiZombie.AnimCatch))]
+        static class AlAgarrar
+        {
+            static readonly HashSet<IntPtr> tenia = new HashSet<IntPtr>();
+            [HarmonyPrefix]
+            static void Pre(BungiZombie __instance)
+            {
+                tenia.Clear();
+                Agarrando = true;
+                if (!Es(__instance)) return;
+                for (int i = 0; i < __instance.transform.childCount; i++) tenia.Add(__instance.transform.GetChild(i).Pointer);
+            }
+            [HarmonyPostfix]
+            static void Post(BungiZombie __instance)
+            {
+                Agarrando = false;
+                if (!Es(__instance) || !vivos.TryGetValue(__instance.Pointer, out var e)) return;
+                for (int i = 0; i < __instance.transform.childCount; i++)
+                {
+                    var h = __instance.transform.GetChild(i);
+                    if (!tenia.Contains(h.Pointer)) e.Botin.Add(h.gameObject);
+                }
+            }
+        }
+
+        /// Con la Muralla Eterna viva, ningún colgado agarra nada. No vale saltarse AnimCatch: es lo que lo manda hacia arriba.
+        static bool Agarrando;
+        [HarmonyPatch(typeof(BungiZombie), nameof(BungiZombie.Stealable))]
+        static class NadaQueRobar { [HarmonyPostfix] static void Post(ref bool __result) { if (Agarrando && Guardian.HayMuralla) __result = false; } }
+
+        static void TirarBotin(Estado e)
+        {
+            foreach (var g in e.Botin)
+                if (g && g.transform.IsChildOf(e.Z.transform)) Object.Destroy(g); // lo que SoltarPresa devolvió a su sitio ya no cuelga de él
+            e.Botin.Clear();
         }
 
         /// SetTarget apunta a una planta al azar, la que sea. Se repite hasta que valga: que se pueda robar (la Muralla
@@ -316,66 +358,21 @@ namespace PrismaPea
             return z;
         }
 
-        static readonly Dictionary<IntPtr, float> disparo = new Dictionary<IntPtr, float>(); // planta -> cuándo le toca
-        static readonly Dictionary<IntPtr, Plant> forzadas = new Dictionary<IntPtr, Plant>(); // disparan aunque no lo tengan a tiro
+        static readonly Dictionary<IntPtr, float> mordio = new Dictionary<IntPtr, float>(); // carnívora -> cuándo se suelta
 
-        /// En el campo es blanco de todas. Las que no lo tienen a tiro (otra fila, o él quedó detrás) disparan
-        /// igual, con su ataque y su ritmo, y sus proyectiles se desvían hacia él (Desviar).
-        static void Apoyo(BungiZombie z)
+        /// Tras morderlo, las carnívoras se quedan esperando un bocado que no llega: se sueltan para que muerdan otra vez.
+        /// Las demás plantas lo atacan como a cualquier zombi: nada les cambia la puntería.
+        static void SoltarBocas()
         {
             float t = Time.time;
             foreach (var p in Plantas())
             {
                 var boca = p.TryCast<Chomper>();
-                if (boca)
-                {
-                    // Tras morderlo se quedan esperando un bocado que no llega: se sueltan para que muerdan otra vez.
-                    if (p.TryCast<SuperChomper>() || p.theStatus != PlantStatus.Chomper_bite) disparo.Remove(p.Pointer);
-                    else if (!disparo.TryGetValue(p.Pointer, out var suelta)) disparo[p.Pointer] = t + SegundosMordida;
-                    else if (t >= suelta) { disparo.Remove(p.Pointer); boca.ChompBack(); p.theStatus = PlantStatus.Default; }
-                    continue;
-                }
-                if (p.attackDamage <= 0 || p.thePlantAttackInterval <= 0) continue;
-                if (disparo.TryGetValue(p.Pointer, out var toca) && t < toca) continue;
-                bool tirador = p.TryCast<Shooter>();
-                disparo[p.Pointer] = t + (tirador ? .5f : p.thePlantAttackInterval);
-                if (p.SearchZombie()) { Soltar(p); continue; }
-                if (tirador)
-                {
-                    if (!p.keepShooting) { p.keepShooting = true; forzadas[p.Pointer] = p; salio[p.Pointer] = t; continue; }
-                    // Las que lanzan en parábola no disparan sin blanco delante: a esas se les da el proyectil de abajo.
-                    if (!forzadas.ContainsKey(p.Pointer) || t < salio[p.Pointer] + p.thePlantAttackInterval + .5f) continue;
-                    disparo[p.Pointer] = t + p.thePlantAttackInterval;
-                }
-                // Las que atacan sin proyectil le mandan uno con su daño.
-                Vector2 o = p.shoot ? p.shoot.position : p.transform.position + new Vector3(0, .5f, 0);
-                var b = CreateBullet.Instance.SetBullet(o.x, o.y, p.thePlantRow, BulletType.Bullet_pea, BulletMoveWay.Track, false);
-                if (!b) continue;
-                b.Damage = p.attackDamage;
-                b.from = p;
-                b.fromType = p.thePlantType;
-                b.targetZombie = z;
+                if (!boca) continue;
+                if (p.TryCast<SuperChomper>() || p.theStatus != PlantStatus.Chomper_bite) mordio.Remove(p.Pointer);
+                else if (!mordio.TryGetValue(p.Pointer, out var suelta)) mordio[p.Pointer] = t + SegundosMordida;
+                else if (t >= suelta) { mordio.Remove(p.Pointer); boca.ChompBack(); p.theStatus = PlantStatus.Default; }
             }
-            if (forzadas.Count == 0) return;
-            foreach (var b in CreateBullet.Instance.boardEntity.bulletArray.ToArray())
-            {
-                // El juego no apunta qué planta la disparó: se reconoce por el tipo, la fila y porque acaba de salir de ella.
-                if (!b || b.shootByZombie || b.MoveWay == BulletMoveWay.Track) continue;
-                var sitio = b.transform.position;
-                var de = forzadas.Values.FirstOrDefault(p => p && b.theBulletRow == p.thePlantRow && (b.fromType == p.thePlantType || (int)b.fromType <= 0) && Math.Abs(sitio.x - p.transform.position.x) < 1.6f);
-                if (!de) continue;
-                salio[de.Pointer] = t;
-                b.MoveWay = BulletMoveWay.Track;
-                b.targetZombie = z;
-            }
-        }
-
-        static readonly Dictionary<IntPtr, float> salio = new Dictionary<IntPtr, float>(); // forzada -> último disparo propio visto
-        static void Soltar(Plant p) { if (forzadas.Remove(p.Pointer)) p.keepShooting = false; }
-        static void SoltarTodas()
-        {
-            foreach (var p in forzadas.Values) if (p) p.keepShooting = false;
-            forzadas.Clear();
         }
 
         static void Sismo(Estado e)
@@ -403,13 +400,14 @@ namespace PrismaPea
         static void Robar(Estado e)
         {
             Vector2 sitio = e.Presa.Count > 0 ? (Vector2)e.Presa[0].pos : e.Z.target;
-            Nube(sitio, e.Z.theZombieRow);
+            bool protegidas = Guardian.HayMuralla; // no se lleva nada: solo golpea, y lo recibe la muralla
+            if (!protegidas) Nube(sitio, e.Z.theZombieRow);
             var antes = e.Robadas;
             e.Robadas = new HashSet<PlantType>(e.Presa.Where(q => q.p && q.p.thePlantType != Guardian.Tipo).Select(q => q.p.thePlantType));
-            SoltarPresa(e);
+            if (!protegidas) SoltarPresa(e);
             int fila = e.Z.theZombieRow, col = e.Z.targetColumn;
             e.Fila = fila; e.Col = col;
-            foreach (var p in Plantas().Where(p => (p.thePlantRow != fila || p.thePlantColumn != col) && p.thePlantType != Guardian.Tipo)
+            if (!protegidas) foreach (var p in Plantas().Where(p => (p.thePlantRow != fila || p.thePlantColumn != col) && p.thePlantType != Guardian.Tipo)
                          .OrderBy(p => antes.Contains(p.thePlantType)).ThenBy(_ => Azar.Next()).Take(e.Enfadado ? RoboExtraEnfadado : RoboExtra).ToList())
             {
                 Nube(p.transform.position, p.thePlantRow);
@@ -465,7 +463,7 @@ namespace PrismaPea
             if (id != tablero)
             {
                 tablero = id; rondaHecha = -1;
-                vivos.Clear(); disparo.Clear(); forzadas.Clear(); salio.Clear();
+                vivos.Clear(); mordio.Clear();
             }
             if (!b || GameAPP.theGameStatus != GameStatus.InGame) return;
             try { Combate(b); } catch (Exception x) { MelonLogger.Error("Coloso: " + x); }
@@ -496,7 +494,6 @@ namespace PrismaPea
             foreach (var z in b.zombieArray.ToArray())
                 if (Es(z) && !z.isPreview && z.theHealth > 0 && !vivos.ContainsKey(z.Pointer)) { var g = z.TryCast<BungiZombie>(); if (g) Seguir(g); }
 
-            if (forzadas.Count > 0 && !vivos.Values.Any(e => e.Z && e.Z.theHealth > 0 && e.Z.theStatus == ZombieStatus.Default)) SoltarTodas();
             foreach (var kv in vivos.ToList())
             {
                 var e = kv.Value; var z = e.Z;
@@ -509,7 +506,7 @@ namespace PrismaPea
                     if (antes == ZombieStatus.Bungi_down && ahora == ZombieStatus.Default) { z.attributeCountDown = SegundosAbajo; Paraplantas.Choque(z); Sismo(e); Apuntar(e); }
                     else if (antes == ZombieStatus.Default && ahora == ZombieStatus.Bungi_up) Robar(e);
                 }
-                if (ahora == ZombieStatus.Default && z.theHealth > 0) Apoyo(z);
+                if (ahora == ZombieStatus.Default && z.theHealth > 0) SoltarBocas();
                 int cuartos = (int)((Vida - z.theHealth) * 4 / Vida);
                 if (z.theHealth > 0 && cuartos > e.Cuartos) { e.Cuartos++; Romper(e, b); } // de uno en uno aunque un golpe quite varios
             }

@@ -43,9 +43,10 @@ namespace PrismaPea
 
         public static void Tick()
         {
-            if (!Activo) { if (tablero != 0) { tablero = 0; plantas.Clear(); presentadas.Clear(); Jefe.Reiniciar(); } return; }
+            if (!Activo) { if (tablero != 0) { tablero = 0; plantas.Clear(); presentadas.Clear(); Jefe.Reiniciar(); Entrada.Quitar(); } return; }
             int id = Board.Instance.GetInstanceID();
-            if (id != tablero) { tablero = id; plantas.Clear(); presentadas.Clear(); Jefe.Reiniciar(); }
+            if (id != tablero) { tablero = id; plantas.Clear(); presentadas.Clear(); Jefe.Reiniciar(); Entrada.Empezar(); }
+            Entrada.Tick();
             if (GameAPP.theGameStatus != GameStatus.InGame) return;
             float dt = Time.deltaTime;
             if (dt <= 0) return;

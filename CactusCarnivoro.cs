@@ -31,7 +31,7 @@ namespace PrismaPea
         class Estado
         {
             public Plant P; public Animator Anim; public Transform Pivote, Mandibula; public List<SpriteRenderer> Cuerpo; public float Base;
-            public float Tierra, Aire, Reloj, Giro, Meta; public Fase Fase; public Zombie Presa; public bool PresaVuela;
+            public float Tierra, Aire, Reloj, Giro, Meta, Barra = -1f; public float TotalTierra = 1f, TotalAire = 1f; public Fase Fase; public Zombie Presa; public bool PresaVuela;
         }
         static readonly Dictionary<IntPtr, Estado> vivos = new Dictionary<IntPtr, Estado>();
         static GameObject modelo, vista;
@@ -45,6 +45,8 @@ namespace PrismaPea
                 "<color=#3D1400>Alcance:</color> <color=red>dos casillas y media por delante, en su fila</color>\n" +
                 $"<color=#3D1400>Dos estómagos:</color> <color=red>uno para los de tierra y otro para los voladores; cada uno tarda {Digestion} segundos en digerir y no espera al otro</color>\n" +
                 $"<color=#3D1400>Presas grandes:</color> <color=red>a gigantes, jefes y zombis definitivos no se los traga: los muerde con {Mordida} de ataque cada {DescansoMordida} segundos</color>\n" +
+                "<color=#3D1400>Barra azul:</color> <color=red>se llena mientras digiere; llena, los dos estómagos están libres</color>\n" +
+                "<color=#3D1400>Calabaza Carnívora:</color> <color=red>gasta un saco digestivo para vaciarle al instante el estómago más lleno</color>\n" +
                 "<color=#3D1400>Fusión:</color> <color=red>Cactus + Carnívora</color>",
                 "Siempre tuvo hambre de cielo. Solo le faltaba un cuello a la altura.",
                 Coste);
@@ -180,7 +182,7 @@ namespace PrismaPea
             if (grande) z.TakeDamage(Mordida, e.P.Cast<IDamageMaker>(), DamageType.Normal, Tipo, true);
             else z.Die(2);
             float espera = grande ? DescansoMordida : Digestion;
-            if (e.PresaVuela) e.Aire = espera; else e.Tierra = espera;
+            if (e.PresaVuela) e.Aire = e.TotalAire = espera; else e.Tierra = e.TotalTierra = espera;
         }
 
         public static void Tick()
@@ -218,9 +220,60 @@ namespace PrismaPea
                         case Fase.Bajando: e.Meta = 0; if (e.Reloj >= Bajar) { e.Fase = Fase.Quieto; e.Presa = null; } break;
                     }
                     e.Giro = Mathf.MoveTowards(e.Giro, e.Meta, dt * 130f);
+                    Cargar(e);
                 }
             }
             catch (Exception x) { MelonLogger.Error("Cactus carnívoro: " + x); }
+        }
+
+        // ---------- Barra de carga ----------
+        /// La misma barra azul de la Carnívora y las calabazas. Con los dos estómagos ocupados, manda el que va más atrasado.
+        static void Cargar(Estado e)
+        {
+            var barra = e.P.healthSlider;
+            if (!barra || !barra.progressFill) return;
+            float v = 1f - Mathf.Clamp01(Math.Max(e.Tierra / e.TotalTierra, e.Aire / e.TotalAire));
+            if (Mathf.Abs(v - e.Barra) < .002f && v < 1f || v == e.Barra) return;
+            barra.ProgressFill = e.Barra = v;
+        }
+
+        // ---------- Calabaza Carnívora ----------
+        // El juego solo busca plantas de la clase Chomper en la casilla, y este es un Cactus. Mismo trato que a
+        // ellas: cada segundo mira si está digiriendo, mueve la boca y, en ese gesto, gasta un saco.
+        const float Sobra = .5f;                       // si le queda menos que esto, no gasta un saco (como el juego)
+        static Estado Digiriendo(ChomperPumpkin c) => vivos.Values.FirstOrDefault(e => e.P && !e.P.dying
+            && e.P.thePlantColumn == c.thePlantColumn && e.P.thePlantRow == c.thePlantRow && Math.Max(e.Tierra, e.Aire) > Sobra);
+
+        [HarmonyPatch(typeof(ChomperPumpkin), nameof(ChomperPumpkin.AttributeEvent))]
+        static class CalabazaMira
+        {
+            [HarmonyPostfix]
+            static void Post(ChomperPumpkin __instance)
+            {
+                try { if (__instance.stomach.Count > 0 && Digiriendo(__instance) != null) __instance.GetComponent<Animator>().SetTrigger("chomp"); }
+                catch (Exception x) { MelonLogger.Error("Calabaza carnívora: " + x); }
+            }
+        }
+
+        [HarmonyPatch(typeof(ChomperPumpkin), nameof(ChomperPumpkin.AnimChomp))]
+        static class CalabazaMastica
+        {
+            [HarmonyPrefix] static void Pre(ChomperPumpkin __instance, out int __state) => __state = __instance.stomach.Count;
+            [HarmonyPostfix]
+            static void Post(ChomperPumpkin __instance, int __state)
+            {
+                try
+                {
+                    var llenos = __instance.stomach;
+                    if (llenos.Count == 0 || llenos.Count != __state) return; // sin sacos, o ya lo gastó el juego con otra carnívora
+                    var e = Digiriendo(__instance);
+                    if (e == null) return;
+                    var saco = llenos[0];
+                    __instance.hideStomach.Add(saco); saco.SetActive(false); llenos.RemoveAt(0);
+                    if (e.Tierra >= e.Aire) e.Tierra = 0; else e.Aire = 0;
+                }
+                catch (Exception x) { MelonLogger.Error("Calabaza carnívora: " + x); }
+            }
         }
 
 #if PRUEBA

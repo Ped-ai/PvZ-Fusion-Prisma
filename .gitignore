@@ -1,5 +1,5 @@
 bin/
 obj/
-Prueba.cs
+Prueba*.cs
 compilar.sh
 *.zip

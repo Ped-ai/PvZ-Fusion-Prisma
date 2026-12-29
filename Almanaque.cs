@@ -27,6 +27,9 @@ namespace PrismaPea
             }
         }
 
+        /// La Esmeralda, sus variantes y la Rubí (Esmeralda con Melonpulta), que ya trae el juego.
+        static bool EnPestana(PlantType t) => t == Paraplantas.Base || t == PlantType.RedEmeraldUmbrella || Paraplantas.Es(t);
+
         static void Crear(AlmanacPlantMenu menu)
         {
             var lista = menu.transform.Find("Scroll View/Viewport/Content");
@@ -36,7 +39,7 @@ namespace PrismaPea
             b.name = Boton;
             foreach (var t in b.GetComponentsInChildren<TextMeshProUGUI>(true)) t.text = "Paraplantas";
             var ev = new UnityEvent();
-            ev.AddListener((Action)(() => menu.ShowPlants((Func<PlantType, bool>)(t => t == Paraplantas.Base || Paraplantas.Es(t)))));
+            ev.AddListener((Action)(() => menu.ShowPlants((Func<PlantType, bool>)(EnPestana))));
             b.GetComponent<UIButton>().clickEvent = ev;
             // La lista se coloca sola según el orden: justo debajo de "desbloqueadas" (已解锁).
             var antes = lista.Find("LookUnlocked");

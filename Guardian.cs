@@ -38,7 +38,7 @@ namespace PrismaPea
                 $"<color=#3D1400>Vida:</color> <color=red>{Vida}</color>\n" +
                 "<color=#3D1400>Aplastamientos:</color> <color=red>inmunes ella y todas las demás; los vehículos se destrozan contra ella</color>\n" +
                 $"<color=#3D1400>Resistencia:</color> <color=red>ningún golpe le quita más de {Tope}</color>\n" +
-                "<color=#3D1400>Límite:</color> <color=red>el Coloso Colgante de Obsidiana no puede robarla a ella, pero sí a las demás</color>\n" +
+                "<color=#3D1400>Robos:</color> <color=red>los zombis colgados, incluido el Coloso, no pueden llevarse ninguna planta, tampoco a ella</color>\n" +
                 "<color=#3D1400>Fusión:</color> <color=red>Supernuez Mecánica + Nuez Alta de Obsidiana</color>\n\n" +
                 "Modificadores (se activan en el menú de modificadores; fuera del modo Viaje también despiertan solos al absorber golpes):\n" + Modificadores.Almanaque,
                 "Prometió que nadie caería mientras ella siguiera en pie. Lleva la cuenta de los golpes, pero nunca la muestra.",
