@@ -62,6 +62,9 @@ namespace PrismaPea
                     {
                         // Los métodos vacíos o idénticos comparten dirección, incluso con código ajeno: cada una
                         // se engancha una vez y las vacías se saltan (esas plantas ya ignoran el golpe).
+                        // La maceta empieza con un salto que cae dentro de lo que pisa el enganche: el juego se cierra al golpearla
+                        // (lo hace ThreeUmbrella). No hace falta: su daño acaba en Plant.TakeDamage, que sí está enganchado.
+                        if (t == typeof(Pot) && metodo == "TakeDamage") continue;
                         var dir = Direccion(m);
                         if (dir == IntPtr.Zero || !hechos.Add(dir) || Vacio(dir)) continue;
 #if PRUEBA

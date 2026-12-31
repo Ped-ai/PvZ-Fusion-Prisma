@@ -7,7 +7,7 @@
     <AssemblyName>PrismaPea</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <DebugType>none</DebugType>
-    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/Juegos/PvZ-Fusion-Mod</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/Juegos/PvZ-Fusion-4.3-Mod</GameDir>
     <NoWarn>CS1701;CS1702;NETSDK1138;MSB3277</NoWarn>
   <AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
   <ItemGroup>

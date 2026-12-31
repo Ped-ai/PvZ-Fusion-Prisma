@@ -48,20 +48,29 @@ namespace PrismaPea
 
         // Filtros de 究极植物 (definitivas) y 旅行弱究 / 旅行强究 (definitivas de Viaje): cada variante
         // responde lo mismo que la Esmeralda.
-        [HarmonyPatch(typeof(AlmanacPlantMenu.__c), nameof(AlmanacPlantMenu.__c._LookUlti_b__24_0))]
+        [HarmonyPatch(typeof(AlmanacPlantMenu.__c), nameof(AlmanacPlantMenu.__c._LookUlti_b__30_0))]
         static class Definitivas
         {
             [HarmonyPostfix]
             static void Post(AlmanacPlantMenu.__c __instance, PlantType __0, ref bool __result)
-            { if (Paraplantas.Es(__0)) __result = __instance._LookUlti_b__24_0(Paraplantas.Base); }
+            { if (Paraplantas.Es(__0)) __result = __instance._LookUlti_b__30_0(Paraplantas.Base); }
         }
 
-        [HarmonyPatch(typeof(AlmanacPlantMenu.__c__DisplayClass25_0), nameof(AlmanacPlantMenu.__c__DisplayClass25_0._LookTravelUlti_b__0))]
+        // Desde la 4.3 estas dos páginas filtran cartas (cardFilter), no tipos de planta.
+        [HarmonyPatch(typeof(AlmanacPlantMenu), nameof(AlmanacPlantMenu.LookTravelUlti))]
         static class DefinitivasDeViaje
         {
             [HarmonyPostfix]
-            static void Post(AlmanacPlantMenu.__c__DisplayClass25_0 __instance, PlantType __0, ref bool __result)
-            { if (Paraplantas.Es(__0)) __result = __instance._LookTravelUlti_b__0(Paraplantas.Base); }
+            static void Post(AlmanacPlantMenu __instance)
+            {
+                var original = __instance.cardFilter;
+                if (original == null) return;
+                AlmanacCardUI esmeralda = null;
+                foreach (var c in __instance.GetComponentsInChildren<AlmanacCardUI>(true)) if (c.PlantType == Paraplantas.Base && original.Invoke(c)) { esmeralda = c; break; }
+                if (!esmeralda) return;
+                __instance.cardFilter = (Func<AlmanacCardUI, bool>)(c => Paraplantas.Es(c.PlantType) || original.Invoke(c));
+                __instance.ApplySearch();
+            }
         }
     }
 }

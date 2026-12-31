@@ -33,7 +33,6 @@ namespace PrismaPea
             muralla = Guardian.Modelo(rm, almacen.transform, false);
             murallaVista = Guardian.Modelo(rm, almacen.transform, true);
             Paraplantas.CrearModelos(rm, almacen.transform);
-            CactusCarnivoro.CrearModelos(rm, almacen.transform);
             Coloso.CrearModelo(rm, almacen.transform);
             GarrasFuego.CrearModelo(rm, almacen.transform);
             modelo = m;
@@ -44,7 +43,6 @@ namespace PrismaPea
         {
             Dato(Mod.Tipo, Mod.Dano, Mod.SegundosEntreDisparos, Mod.Vida, Mod.Recarga, Mod.Coste);
             Dato(Guardian.Tipo, 0, 0f, Guardian.Vida, Guardian.Recarga, Guardian.Coste);
-            Dato(CactusCarnivoro.Tipo, 0, 0f, CactusCarnivoro.Vida, CactusCarnivoro.Recarga, CactusCarnivoro.Coste);
             // Las variantes heredan los números de la Paraplanta Esmeralda.
             var todas = PlantDataManager.PlantData_Default;
             if (todas != null && todas.ContainsKey(Paraplantas.Base))
@@ -83,7 +81,6 @@ namespace PrismaPea
                     foreach (var v in Paraplantas.Todas) { rm.plantPrefabs[v.Tipo] = v.Modelo; rm.plantPreviews[v.Tipo] = v.Vista; if (!rm.allPlants.Contains(v.Tipo)) rm.allPlants.Add(v.Tipo); }
                     foreach (var t in new[] { Mod.Tipo, Guardian.Tipo }) if (!rm.allPlants.Contains(t)) rm.allPlants.Add(t);
                     Datos();
-                    CactusCarnivoro.Alta(rm);
                     Coloso.Alta(rm);
                     GarrasFuego.Alta(rm);
                     ModoArcoiris.Registrar(vista.GetComponent<SpriteRenderer>().sprite);

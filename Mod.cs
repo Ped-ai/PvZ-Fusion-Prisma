@@ -5,7 +5,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(PrismaPea.Mod), "Lanzaguisantes Prisma", "1.18.1", "Ped-ai")]
+[assembly: MelonInfo(typeof(PrismaPea.Mod), "Lanzaguisantes Prisma", "1.19.1", "Ped-ai")]
 [assembly: MelonPriority(100)] // después de CustomizeLib
 
 namespace PrismaPea
@@ -39,7 +39,6 @@ namespace PrismaPea
             if (!CustomCore.CustomPlantTypes.Contains(Tipo)) CustomCore.CustomPlantTypes.Add(Tipo);
             Guardian.Iniciar(HarmonyInstance);
             Paraplantas.Iniciar();
-            CactusCarnivoro.Iniciar();
             Coloso.Iniciar();
             GarrasFuego.Iniciar();
             // CustomizeLib la muestra sola en la pestaña de plantas de mods (二创植物) al elegir cartas.
@@ -49,17 +48,16 @@ namespace PrismaPea
         {
             Guardian.Tick();
             Paraplantas.Tick();
-            CactusCarnivoro.Tick();
             Coloso.Tick();
             BarraColoso.Tick();
             GarrasFuego.Tick();
             ModoArcoiris.Tick();
 #if PRUEBA
-            if (Environment.GetEnvironmentVariable("PRUEBA_CACTUS") == "1") PruebaCactus.Tick(); else
+            if (Environment.GetEnvironmentVariable("PRUEBA_43") == "1") Prueba43.Tick(); else
             Prueba.Tick();
 #endif
         }
 
-        public override void OnLateUpdate() { CactusCarnivoro.Posar(); ModoArcoiris.Colorear(); }
+        public override void OnLateUpdate() { ModoArcoiris.Colorear(); }
     }
 }
