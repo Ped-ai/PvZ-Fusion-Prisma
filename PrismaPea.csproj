@@ -19,6 +19,6 @@
     <Reference Include="$(GameDir)/Mods/CustomizeLib.MelonLoader.dll" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="arte/skin*.png;arte/carta*.png" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="arte/skin*.png;arte/carta*.png;arte/pata_*.png" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

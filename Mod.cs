@@ -5,7 +5,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(PrismaPea.Mod), "Lanzaguisantes Prisma", "1.19.1", "Ped-ai")]
+[assembly: MelonInfo(typeof(PrismaPea.Mod), "Lanzaguisantes Prisma", "1.21.0", "Ped-ai")]
 [assembly: MelonPriority(100)] // después de CustomizeLib
 
 namespace PrismaPea
@@ -38,7 +38,7 @@ namespace PrismaPea
             // Sin esto el juego la toma por planta definitiva y solo la permite en el modo Viaje.
             if (!CustomCore.CustomPlantTypes.Contains(Tipo)) CustomCore.CustomPlantTypes.Add(Tipo);
             Guardian.Iniciar(HarmonyInstance);
-            Paraplantas.Iniciar();
+            Paraplantas.Iniciar(); ParaplantaPatapum.Iniciar();
             Coloso.Iniciar();
             GarrasFuego.Iniciar();
             // CustomizeLib la muestra sola en la pestaña de plantas de mods (二创植物) al elegir cartas.
@@ -47,12 +47,13 @@ namespace PrismaPea
         public override void OnUpdate()
         {
             Guardian.Tick();
-            Paraplantas.Tick();
+            Paraplantas.Tick(); ParaplantaPatapum.Tick();
             Coloso.Tick();
             BarraColoso.Tick();
             GarrasFuego.Tick();
             ModoArcoiris.Tick();
 #if PRUEBA
+            if (Environment.GetEnvironmentVariable("PRUEBA_PATAPUM") is string pp) { PruebaPatapum.Tick(pp); return; }
             if (Environment.GetEnvironmentVariable("PRUEBA_43") == "1") Prueba43.Tick(); else
             Prueba.Tick();
 #endif

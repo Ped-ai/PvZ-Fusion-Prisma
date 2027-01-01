@@ -33,6 +33,7 @@ namespace PrismaPea
             muralla = Guardian.Modelo(rm, almacen.transform, false);
             murallaVista = Guardian.Modelo(rm, almacen.transform, true);
             Paraplantas.CrearModelos(rm, almacen.transform);
+            ParaplantaPatapum.CrearModelos(rm, almacen.transform);
             Coloso.CrearModelo(rm, almacen.transform);
             GarrasFuego.CrearModelo(rm, almacen.transform);
             modelo = m;
@@ -43,6 +44,7 @@ namespace PrismaPea
         {
             Dato(Mod.Tipo, Mod.Dano, Mod.SegundosEntreDisparos, Mod.Vida, Mod.Recarga, Mod.Coste);
             Dato(Guardian.Tipo, 0, 0f, Guardian.Vida, Guardian.Recarga, Guardian.Coste);
+            Dato(ParaplantaPatapum.Tipo, ParaplantaPatapum.Dano, 0f, ParaplantaPatapum.Vida, ParaplantaPatapum.Recarga, ParaplantaPatapum.Coste);
             // Las variantes heredan los números de la Paraplanta Esmeralda.
             var todas = PlantDataManager.PlantData_Default;
             if (todas != null && todas.ContainsKey(Paraplantas.Base))
@@ -79,7 +81,9 @@ namespace PrismaPea
                     rm.plantPrefabs[Guardian.Tipo] = muralla;
                     rm.plantPreviews[Guardian.Tipo] = murallaVista;
                     foreach (var v in Paraplantas.Todas) { rm.plantPrefabs[v.Tipo] = v.Modelo; rm.plantPreviews[v.Tipo] = v.Vista; if (!rm.allPlants.Contains(v.Tipo)) rm.allPlants.Add(v.Tipo); }
-                    foreach (var t in new[] { Mod.Tipo, Guardian.Tipo }) if (!rm.allPlants.Contains(t)) rm.allPlants.Add(t);
+                    rm.plantPrefabs[ParaplantaPatapum.Tipo] = ParaplantaPatapum.Modelo;
+                    rm.plantPreviews[ParaplantaPatapum.Tipo] = ParaplantaPatapum.Vista;
+                    foreach (var t in new[] { Mod.Tipo, Guardian.Tipo, ParaplantaPatapum.Tipo }) if (!rm.allPlants.Contains(t)) rm.allPlants.Add(t);
                     Datos();
                     Coloso.Alta(rm);
                     GarrasFuego.Alta(rm);

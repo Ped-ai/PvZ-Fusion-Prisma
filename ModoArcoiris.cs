@@ -91,7 +91,7 @@ namespace PrismaPea
             var reloj = System.Diagnostics.Stopwatch.StartNew();
             foreach (var p in Lawnf.GetAllPlants())
             {
-                if (!p || p.thePlantType == Guardian.Tipo || Paraplantas.Es(p.thePlantType)) continue; // fusión normal: conserva su aspecto
+                if (!p || p.thePlantType == Guardian.Tipo || p.thePlantType == ParaplantaPatapum.Tipo || Paraplantas.Es(p.thePlantType)) continue; // fusión normal: conserva su aspecto
                 int id = p.GetInstanceID();
                 if (Toca(id) && !Pintor.Arcoiris.Pintar(p.gameObject, reloj)) vistos.Remove(id);
                 if (!plantas.ContainsKey(id)) Alta(id, p);

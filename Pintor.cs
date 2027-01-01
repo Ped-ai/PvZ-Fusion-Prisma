@@ -216,15 +216,15 @@ namespace PrismaPea
         public static Sprite Carta(int id) => Imagen($"carta{id}.png", 100);
 
         /// Un PNG de arte/, o null si no está.
-        public static Sprite Imagen(string archivo, float ppu)
+        public static Sprite Imagen(string archivo, float ppu, float pivoteY = .5f, bool reducible = false)
         {
             using var f = typeof(Pintor).Assembly.GetManifestResourceStream(archivo);
             if (f == null) return null;
             using var b = new System.IO.MemoryStream();
             f.CopyTo(b);
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, reducible) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             ImageConversion.LoadImage(t, b.ToArray());
-            var s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), ppu, 0, SpriteMeshType.FullRect);
+            var s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, pivoteY), ppu, 0, SpriteMeshType.FullRect);
             s.hideFlags = HideFlags.HideAndDontSave;
             return s;
         }

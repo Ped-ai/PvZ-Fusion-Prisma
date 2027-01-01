@@ -33,6 +33,7 @@ Para quitarlo, borra `PrismaPea.dll` de `Mods`.
 |---|---|---|
 | Lanzaguisantes Prisma | Carta, en la pestaña de plantas de mods (二创植物) | Dispara guisantes de fuego, hielo, ajo y hierro |
 | Muralla Eterna | Supernuez Mecánica + Nuez Alta de Obsidiana | Recibe los golpes de las demás plantas; tiene 6 modificadores |
+| Paraplanta Patapum | Paraplanta + Patatapum | Repele a los zombis con 600 de daño (más lejos sobre una Maceta Paraguas) y explota con 1800 al quedarse sin vida; con una Patata Trébol en su casilla vuelve a enterrarse |
 | 9 variantes de paraplanta | Paraplanta Esmeralda + un ingrediente | Tormenta, Petaseta, Infernal, Glacial, Hipnótica, Solar, Coraza, Huracán y Cereza |
 
 El almanaque del juego explica cada una.
